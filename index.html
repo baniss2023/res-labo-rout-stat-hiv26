@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Labo-lecture - routage statique entre PC0 et Laptop0</title>
+<link href="style.css" rel="stylesheet"/>
+<link href="style_print.css" media="print" rel="stylesheet"/>
+<link href="unified_style.css" rel="stylesheet"/>
+<script defer src="script.js"></script>
+<script defer src="unified_script.js"></script>
+</head>
+<body id="top">
+<a aria-label="Retour en haut" class="back-to-top" href="#top">↑</a>
+<main class="document">
+<header class="document-header">
+<section aria-label="En-tête du cours" class="course-banner">
+<div class="banner-left">
+<div class="banner-photo-wrap">
+<img alt="Anis Ghaieb" class="banner-photo" src="img/anis.png"/>
+</div>
+<div class="banner-left-info">
+<p class="banner-name">Anis Ghaieb</p>
+<p class="banner-email">baniss2002@gmail.com</p>
+</div>
+</div>
+<div class="banner-center">
+<p class="banner-course">
+<span class="banner-course-line">Introduction au réseau</span>
+<span class="banner-course-line">Routage statique entre deux réseaux</span>
+</p>
+</div>
+<div class="banner-right">
+<img alt="Collège Universel" class="banner-logo" src="img/college.png"/>
+<p class="banner-college">
+<span class="banner-college-main">Collège Universel</span>
+<span class="banner-college-sub">Campus Montréal</span>
+</p>
+</div>
+</section>
+<section aria-label="Équipe" class="team-panel">
+<div class="team-panel-head"><h2 class="team-panel-title">Équipe</h2></div>
+<div class="team-grid">
+<label class="team-field" for="teamMember1"><span class="team-label">Nom1 :</span><input autocomplete="off" class="team-member-input" id="teamMember1" placeholder="Nom de l’étudiant 1" type="text"/></label>
+<label class="team-field" for="teamMember2"><span class="team-label">Nom2 :</span><input autocomplete="off" class="team-member-input" id="teamMember2" placeholder="Nom de l’étudiant 2" type="text"/></label>
+<label class="team-field" for="teamMember3"><span class="team-label">Nom3 :</span><input autocomplete="off" class="team-member-input" id="teamMember3" placeholder="Nom de l’étudiant 3" type="text"/></label>
+<label class="team-field" for="teamMember4"><span class="team-label">Nom4 :</span><input autocomplete="off" class="team-member-input" id="teamMember4" placeholder="Nom de l’étudiant 4" type="text"/></label>
+</div>
+</section>
+<div aria-hidden="true" class="team-print-card" id="teamPrint"></div>
+<div class="document-hero">
+<figure class="content-figure hero-figure">
+<img alt="Illustration du chapitre" class="content-image hero-image" src="img/chap.png"/>
+</figure>
+<p class="document-kicker">réseau — labo-lecture guidé</p>
+<h1 class="document-title">Labo-lecture : permettre la communication entre PC0 et Laptop0 avec le routage statique</h1>
+<p class="document-intro">Dans ce labo, vous allez réaliser dans Packet Tracer une topologie composée de deux routeurs, deux commutateurs et deux hôtes. Le travail consiste à configurer les adresses IP, les masques, les passerelles, les interfaces des routeurs et les routes statiques, puis à vérifier progressivement que <strong>PC0</strong> et <strong>Laptop0</strong> peuvent se joindre dans les deux sens.</p>
+</div>
+<section aria-label="Vue d’ensemble du labo" class="document-overview">
+<div class="overview-panel">
+<h2 class="overview-title">table des matières</h2>
+<nav aria-label="Table des matières du labo" class="toc-nav">
+<ul class="toc-list">
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-1">Partie 1 — Observer la topologie et relever l’adressage</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-2">Partie 2 — Configurer les hôtes et valider les passerelles</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-3">Partie 3 — Configurer les interfaces des routeurs</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-4">Partie 4 — Ajouter les routes statiques et comprendre le trajet</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-5">Partie 5 — Vérifier étape par étape</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-6">Partie 6 — Bilan final</a></li>
+<li class="toc-item toc-level-1 toc-item-export"><a class="toc-link" href="#export">Exportation en PDF</a></li>
+</ul>
+</nav>
+</div>
+<div class="overview-panel">
+<h2 class="overview-title">objectifs du labo</h2>
+<ul class="goal-list">
+<li>Lire correctement une topologie simple avec deux LAN et un lien WAN.</li>
+<li>Configurer les hôtes avec la bonne adresse IP, le bon masque et la bonne passerelle.</li>
+<li>Configurer et activer les interfaces de <strong>R0</strong> et <strong>R1</strong>.</li>
+<li>Ajouter une route statique sur chaque routeur vers le réseau distant.</li>
+<li>Valider la connectivité par des tests progressifs avant le ping final.</li>
+</ul>
+</div>
+</section>
+</header>
+
+<section class="part" id="partie-1">
+<div class="part-header"><h2 class="part-title">Partie 1 — Observer la topologie et relever l’adressage</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p1-s1">Lire la topologie avant de configurer</h3>
+<div class="section-body">
+<p>Avant de taper une seule commande, prenez le temps de lire la topologie. Vous avez ici <strong>deux réseaux locaux différents</strong> reliés par <strong>deux routeurs</strong>. Cela signifie que <strong>PC0</strong> et <strong>Laptop0</strong> ne peuvent pas communiquer directement sans passer par les routeurs.</p>
+<div class="lesson-figure">
+<img alt="Topologie du routage statique" src="img/image1_topologie-routage-statique.png"/>
+<p class="figure-caption"><strong>Figure :</strong> topologie de travail à reproduire dans Packet Tracer avec les mêmes noms d’équipements et les mêmes ports.</p>
+</div>
+<div class="info-grid">
+<div class="info-card">
+<h4>côté gauche</h4>
+<ul class="compact-list">
+<li>PC0</li>
+<li>S1</li>
+<li>Routeur R0</li>
+<li>LAN : <code>192.168.1.0/24</code></li>
+</ul>
+</div>
+<div class="info-card">
+<h4>côté droit</h4>
+<ul class="compact-list">
+<li>Laptop0</li>
+<li>S2</li>
+<li>Routeur R1</li>
+<li>LAN : <code>192.168.2.0/24</code></li>
+</ul>
+</div>
+</div>
+<div class="callout spaced-block"><strong>Rappel simple :</strong> un hôte parle d’abord à sa <strong>passerelle</strong> pour sortir de son réseau local. Ensuite, ce sont les <strong>routeurs</strong> qui décident du chemin à suivre.</div>
+<div class="proof callout spaced-block" data-proof-id="p1-topologie">
+<div class="proof-head"><div><strong>Capture obligatoire :</strong> montrez dans Packet Tracer la topologie complète réalisée avec <strong>PC0</strong>, <strong>Laptop0</strong>, <strong>S1</strong>, <strong>S2</strong>, <strong>R0</strong>, <strong>R1</strong> et les liaisons sur les bons ports.</div></div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty"><button class="btnCapture proofInsertLink" type="button">Insérer</button>ici la capture demandée.<div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div></div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block"><strong>À saisir :</strong> expliquez en une ou deux phrases pourquoi <strong>PC0</strong> ne peut pas joindre directement <strong>Laptop0</strong> tant que les routeurs ne sont pas configurés.
+<div class="answer-area"><textarea class="team-input answerbox-large" id="p1-answer" placeholder="Écris ici ta réponse..."></textarea></div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p1-s2">Relever le plan d’adressage</h3>
+<div class="section-body">
+<p>Le plan d’adressage donne toutes les informations à respecter. Si une seule valeur est fausse, la communication peut échouer.</p>
+<div class="lesson-figure">
+<img alt="Plan d’adressage global" src="img/image2_adressage-global.png"/>
+<p class="figure-caption"><strong>Figure :</strong> les trois réseaux utilisés dans l’activité : le LAN gauche, le lien WAN entre les routeurs et le LAN droit.</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Équipement / interface</th><th>Adresse IP</th><th>Masque</th><th>Rôle</th></tr>
+</thead>
+<tbody>
+<tr><td>PC0</td><td>192.168.1.10</td><td>255.255.255.0</td><td>Hôte du LAN gauche</td></tr>
+<tr><td>Passerelle de PC0</td><td>192.168.1.1</td><td>255.255.255.0</td><td>Interface LAN de R0</td></tr>
+<tr><td>R0 G0/0/1</td><td>192.168.1.1</td><td>255.255.255.0</td><td>Sortie du LAN gauche</td></tr>
+<tr><td>R0 G0/0/0</td><td>10.0.0.1</td><td>255.255.255.252</td><td>Lien WAN vers R1</td></tr>
+<tr><td>R1 G0/0/0</td><td>10.0.0.2</td><td>255.255.255.252</td><td>Lien WAN vers R0</td></tr>
+<tr><td>R1 G0/0/1</td><td>192.168.2.1</td><td>255.255.255.0</td><td>Sortie du LAN droit</td></tr>
+<tr><td>Laptop0</td><td>192.168.2.10</td><td>255.255.255.0</td><td>Hôte du LAN droit</td></tr>
+<tr><td>Passerelle de Laptop0</td><td>192.168.2.1</td><td>255.255.255.0</td><td>Interface LAN de R1</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout spaced-block"><strong>À retenir :</strong> <code>/24</code> correspond à un réseau local classique, tandis que <code>/30</code> est utilisé ici pour le lien entre deux routeurs car il fournit juste deux adresses utiles.</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-2">
+<div class="part-header"><h2 class="part-title">Partie 2 — Configurer les hôtes et valider les passerelles</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p2-s1">Configurer PC0 et Laptop0</h3>
+<div class="section-body">
+<p>Commencez par les hôtes. Dans Packet Tracer, ouvrez <strong>PC0</strong> puis <strong>Laptop0</strong>, allez dans <strong>Desktop &gt; IP Configuration</strong> et saisissez exactement les valeurs du plan d’adressage.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Hôte</th><th>IP</th><th>Masque</th><th>Passerelle</th></tr>
+</thead>
+<tbody>
+<tr><td>PC0</td><td>192.168.1.10</td><td>255.255.255.0</td><td>192.168.1.1</td></tr>
+<tr><td>Laptop0</td><td>192.168.2.10</td><td>255.255.255.0</td><td>192.168.2.1</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout spaced-block"><strong>Pourquoi la passerelle est importante :</strong> lorsqu’un hôte veut atteindre un autre réseau, il n’envoie pas directement le paquet au destinataire final. Il l’envoie d’abord à l’adresse du routeur présente sur son propre réseau local.</div>
+<div class="proof callout spaced-block" data-proof-id="p2-hotes">
+<div class="proof-head"><div><strong>Capture obligatoire :</strong> montrez la configuration IP de <strong>PC0</strong> et de <strong>Laptop0</strong> avec les bonnes adresses, les bons masques et les bonnes passerelles.</div></div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty"><button class="btnCapture proofInsertLink" type="button">Insérer</button>ici la capture demandée.<div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div></div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p2-s2">Tester chaque passerelle locale</h3>
+<div class="section-body">
+<p>Avant de poursuivre, vérifiez que chaque hôte peut au moins joindre sa propre passerelle. Ce test simple permet de détecter tout de suite une erreur d’adresse IP, de masque, de passerelle ou de liaison locale.</p>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-pc0-gw" type="button">Copier</button></div>
+<pre class="shell" id="cmd-pc0-gw">ping 192.168.1.1</pre>
+</div>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-laptop-gw" type="button">Copier</button></div>
+<pre class="shell" id="cmd-laptop-gw">ping 192.168.2.1</pre>
+</div>
+<div class="resultblock">
+<div class="pcframe">
+<div class="pcinner">
+<pre class="resultpre">Résultat attendu : des réponses reçues avec succès.
+Si un des deux tests échoue, arrêtez-vous ici et revérifiez immédiatement l’adresse IP, le masque, la passerelle et le câblage local.</pre>
+</div>
+</div>
+</div>
+<div class="callout spaced-block"><strong>À saisir :</strong> expliquez avec vos mots le rôle de la <strong>passerelle par défaut</strong> pour un hôte comme PC0 ou Laptop0.
+<div class="answer-area"><textarea class="team-input answerbox-large" id="p2-answer" placeholder="Écris ici ta réponse..."></textarea></div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-3">
+<div class="part-header"><h2 class="part-title">Partie 3 — Configurer les interfaces des routeurs</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p3-s1">Configurer R0</h3>
+<div class="section-body">
+<p>Sur <strong>R0</strong>, il faut configurer une interface vers le LAN gauche et une interface vers <strong>R1</strong>. N’oubliez pas <code>no shutdown</code>, sinon l’interface reste inactive.</p>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-r0-config" type="button">Copier</button></div>
+<pre class="shell" id="cmd-r0-config">enable
+configure terminal
+interface g0/0/1
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+interface g0/0/0
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit</pre>
+</div>
+<div class="callout spaced-block"><strong>Idée simple :</strong> l’interface <code>g0/0/1</code> de R0 sert de <strong>passerelle de PC0</strong>, alors que l’interface <code>g0/0/0</code> sert à parler au second routeur sur le lien WAN.</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p3-s2">Configurer R1</h3>
+<div class="section-body">
+<p>Sur <strong>R1</strong>, la logique est symétrique : une interface vers le LAN droit et une interface vers le lien WAN.</p>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-r1-config" type="button">Copier</button></div>
+<pre class="shell" id="cmd-r1-config">enable
+configure terminal
+interface g0/0/1
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+interface g0/0/0
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit</pre>
+</div>
+<div class="resultblock">
+<div class="pcframe">
+<div class="pcinner">
+<pre class="resultpre">Commande de vérification utile sur chaque routeur :
+show ip interface brief
+
+Ce qu’il faut voir :
+G0/0/0  ... up   up
+G0/0/1  ... up   up</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p3-interfaces">
+<div class="proof-head"><div><strong>Capture obligatoire :</strong> montrez sur <strong>R0</strong> et sur <strong>R1</strong> le résultat de <code>show ip interface brief</code> avec les interfaces utilisées en état <strong>up/up</strong>.</div></div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty"><button class="btnCapture proofInsertLink" type="button">Insérer</button>ici la capture demandée.<div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div></div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-4">
+<div class="part-header"><h2 class="part-title">Partie 4 — Ajouter les routes statiques et comprendre le trajet</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p4-s1">Ajouter la route statique sur chaque routeur</h3>
+<div class="section-body">
+<p>Une fois les interfaces actives, chaque routeur connaît seulement ses réseaux directement connectés. Il faut donc lui indiquer manuellement comment joindre le <strong>réseau distant</strong>.</p>
+<div class="lesson-figure">
+<img alt="Configuration des routes statiques" src="img/image4_routes-statiques-r0-r1.png"/>
+<p class="figure-caption"><strong>Figure :</strong> une route statique doit être ajoutée sur <strong>R0</strong> vers le LAN droit et sur <strong>R1</strong> vers le LAN gauche.</p>
+</div>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-r0-route" type="button">Copier</button></div>
+<pre class="shell" id="cmd-r0-route">ip route 192.168.2.0 255.255.255.0 10.0.0.2</pre>
+</div>
+<div class="callout spaced-block"><strong>Lecture de la commande sur R0 :</strong> pour atteindre le réseau <code>192.168.2.0/24</code>, R0 doit envoyer le paquet au <strong>prochain saut</strong> <code>10.0.0.2</code>, c’est-à-dire à R1.</div>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-r1-route" type="button">Copier</button></div>
+<pre class="shell" id="cmd-r1-route">ip route 192.168.1.0 255.255.255.0 10.0.0.1</pre>
+</div>
+<div class="callout spaced-block"><strong>Lecture de la commande sur R1 :</strong> pour atteindre le réseau <code>192.168.1.0/24</code>, R1 doit envoyer le paquet vers <code>10.0.0.1</code>, donc vers R0.</div>
+<div class="resultblock">
+<div class="pcframe">
+<div class="pcinner">
+<pre class="resultpre">Vérification utile :
+show ip route
+
+Exemples attendus :
+Sur R0 : S 192.168.2.0/24 [1/0] via 10.0.0.2
+Sur R1 : S 192.168.1.0/24 [1/0] via 10.0.0.1</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p4-routes">
+<div class="proof-head"><div><strong>Capture obligatoire :</strong> montrez sur les deux routeurs la table de routage avec les deux routes statiques visibles grâce à <code>show ip route</code>.</div></div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty"><button class="btnCapture proofInsertLink" type="button">Insérer</button>ici la capture demandée.<div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div></div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p4-s2">Comprendre le chemin du paquet</h3>
+<div class="section-body">
+<p>Le paquet ne saute pas directement de PC0 à Laptop0. Il suit un trajet précis. Comprendre ce trajet vous aide à diagnostiquer plus vite les erreurs.</p>
+<div class="lesson-figure">
+<img alt="Circulation du paquet entre PC0 et Laptop0" src="img/image3_circulation-paquet-pc0-laptop0.png"/>
+<p class="figure-caption"><strong>Figure :</strong> le trafic aller suit le chemin <strong>PC0 → R0 → R1 → Laptop0</strong> et le retour suit le chemin inverse.</p>
+</div>
+<div class="info-grid">
+<div class="info-card">
+<h4>aller</h4>
+<ul class="compact-list">
+<li>PC0 voit que 192.168.2.10 est dans un autre réseau.</li>
+<li>Il envoie d’abord vers sa passerelle 192.168.1.1.</li>
+<li>R0 consulte sa table et envoie vers 10.0.0.2.</li>
+<li>R1 remet ensuite le paquet à Laptop0.</li>
+</ul>
+</div>
+<div class="info-card">
+<h4>retour</h4>
+<ul class="compact-list">
+<li>Laptop0 envoie d’abord vers 192.168.2.1.</li>
+<li>R1 consulte sa table et envoie vers 10.0.0.1.</li>
+<li>R0 reconnaît le LAN gauche.</li>
+<li>R0 remet enfin le paquet à PC0.</li>
+</ul>
+</div>
+</div>
+<div class="callout spaced-block"><strong>À saisir :</strong> expliquez la différence entre la <strong>passerelle d’un hôte</strong> et le <strong>prochain saut d’une route statique</strong>.
+<div class="answer-area"><textarea class="team-input answerbox-large" id="p4-answer" placeholder="Écris ici ta réponse..."></textarea></div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-5">
+<div class="part-header"><h2 class="part-title">Partie 5 — Vérifier étape par étape</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p5-s1">Suivre l’ordre des tests</h3>
+<div class="section-body">
+<p>Ne faites pas directement le ping final. Vérifiez d’abord les éléments de base, puis avancez progressivement. Cette méthode permet de repérer beaucoup plus vite la source d’une erreur.</p>
+<div class="lesson-figure">
+<img alt="Vérification et tests ping" src="img/image5_verification-ping-etapes.png"/>
+<p class="figure-caption"><strong>Figure :</strong> ordre conseillé des vérifications avant le ping final dans les deux sens.</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Ordre</th><th>Test</th><th>Commande</th><th>Ce que cela valide</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>PC0 vers sa passerelle</td><td><code>ping 192.168.1.1</code></td><td>Configuration locale de PC0 et interface LAN de R0</td></tr>
+<tr><td>2</td><td>Laptop0 vers sa passerelle</td><td><code>ping 192.168.2.1</code></td><td>Configuration locale de Laptop0 et interface LAN de R1</td></tr>
+<tr><td>3</td><td>R0 ↔ R1</td><td><code>ping 10.0.0.2</code> puis <code>ping 10.0.0.1</code></td><td>Lien WAN entre les deux routeurs</td></tr>
+<tr><td>4</td><td>PC0 vers Laptop0</td><td><code>ping 192.168.2.10</code></td><td>Trajet aller complet</td></tr>
+<tr><td>5</td><td>Laptop0 vers PC0</td><td><code>ping 192.168.1.10</code></td><td>Trajet retour complet</td></tr>
+</tbody>
+</table>
+</div>
+<div class="codewrap">
+<div class="codebar"><span class="codelabel">Commande à taper</span><button class="copybtn" data-copy-target="cmd-tests" type="button">Copier</button></div>
+<pre class="shell" id="cmd-tests"># depuis PC0
+ping 192.168.1.1
+ping 192.168.2.10
+
+# depuis Laptop0
+ping 192.168.2.1
+ping 192.168.1.10
+
+# depuis R0 puis R1
+ping 10.0.0.2
+ping 10.0.0.1</pre>
+</div>
+<div class="resultblock">
+<div class="pcframe">
+<div class="pcinner">
+<pre class="resultpre">Résultat attendu :
+- les pings vers les passerelles locales réussissent ;
+- le lien WAN répond dans les deux sens ;
+- PC0 atteint Laptop0 ;
+- Laptop0 atteint PC0.</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p5-tests-finaux">
+<div class="proof-head"><div><strong>Capture obligatoire :</strong> montrez les <strong>pings finaux réussis</strong> de <strong>PC0 vers Laptop0</strong> et de <strong>Laptop0 vers PC0</strong>. La capture doit laisser voir clairement les adresses testées et les réponses reçues.</div></div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty"><button class="btnCapture proofInsertLink" type="button">Insérer</button>ici la capture demandée.<div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div></div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block"><strong>À saisir :</strong> si le ping final échoue, dans quel ordre allez-vous vérifier les éléments du réseau avant de modifier au hasard la configuration ?
+<div class="answer-area"><textarea class="team-input answerbox-large" id="p5-answer" placeholder="Écris ici ta réponse..."></textarea></div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-6">
+<div class="part-header"><h2 class="part-title">Partie 6 — Bilan final</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p6-s1">Ce que vous devez avoir réussi à faire</h3>
+<div class="section-body">
+<ul>
+<li>reproduire correctement la topologie dans Packet Tracer ;</li>
+<li>configurer les deux hôtes avec des valeurs cohérentes ;</li>
+<li>activer et adresser les interfaces de R0 et R1 ;</li>
+<li>ajouter une route statique sur chaque routeur ;</li>
+<li>faire réussir le ping de PC0 vers Laptop0 et le ping de Laptop0 vers PC0.</li>
+</ul>
+<div class="table-wrap">
+<table class="capture-checklist-table">
+<thead>
+<tr><th>Capture obligatoire</th><th>Ce que la capture doit montrer</th><th>Insérée</th></tr>
+</thead>
+<tbody>
+<tr><td>Topologie</td><td>La topologie complète avec les bons équipements, les bons noms et les bonnes liaisons.</td><td class="check-cell"><input aria-label="Topologie" class="capture-check" data-proof-target="p1-topologie" type="checkbox"/></td></tr>
+<tr><td>Configuration des hôtes</td><td>Les fenêtres de configuration IP de PC0 et de Laptop0 avec les bonnes passerelles.</td><td class="check-cell"><input aria-label="Configuration des hôtes" class="capture-check" data-proof-target="p2-hotes" type="checkbox"/></td></tr>
+<tr><td>Interfaces des routeurs</td><td>Le résultat de <code>show ip interface brief</code> avec les interfaces en état up/up.</td><td class="check-cell"><input aria-label="Interfaces des routeurs" class="capture-check" data-proof-target="p3-interfaces" type="checkbox"/></td></tr>
+<tr><td>Tables de routage</td><td>Les routes statiques visibles sur R0 et R1 avec <code>show ip route</code>.</td><td class="check-cell"><input aria-label="Tables de routage" class="capture-check" data-proof-target="p4-routes" type="checkbox"/></td></tr>
+<tr><td>Tests finaux</td><td>Les deux pings finaux réussis entre PC0 et Laptop0.</td><td class="check-cell"><input aria-label="Tests finaux" class="capture-check" data-proof-target="p5-tests-finaux" type="checkbox"/></td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout spaced-block"><strong>Résumé très simple :</strong><br/>IP = l’adresse de la machine.<br/>Masque = le réseau de la machine.<br/>Passerelle = la sortie vers les autres réseaux.<br/>Route statique = le chemin écrit manuellement dans le routeur.</div>
+<div class="callout spaced-block"><strong>À saisir :</strong> résumez la logique complète du labo en suivant le trajet d’un paquet de <strong>PC0</strong> jusqu’à <strong>Laptop0</strong>, puis le trajet de retour.
+<div class="answer-area"><textarea class="team-input answerbox-large" id="p6-answer" placeholder="Écris ici ta réponse..."></textarea></div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="card" id="export">
+<h2>Exporter en PDF</h2>
+<ul class="list">
+<li>Vérifiez que toutes les captures obligatoires sont visibles dans la page.</li>
+<li>Vérifiez que vos réponses rédigées sont complètes et lisibles.</li>
+<li>Cliquez sur <strong>Exporter en PDF</strong>, puis choisissez <strong>Enregistrer en PDF</strong>.</li>
+<li>Remettez ensuite le fichier PDF selon la consigne donnée.</li>
+</ul>
+<div aria-label="Export" class="exportbar exportbar-spaced render-export">
+<button class="actionbtn" id="exportPdf" type="button">Exporter en PDF</button>
+</div>
+<div class="callout spaced-block export-callout"><strong>Important :</strong> si une capture, une réponse ou une information n’apparaît pas dans la page avant l’export, elle ne sera pas dans le PDF.</div>
+</section>
+
+<footer class="course-footer">
+<div class="course-footer-left">Version 2026</div>
+<div class="course-footer-right">© <a class="footer-author-link" href="droits.html">Anis Ghaieb</a> — Support pédagogique original — Tous droits réservés</div>
+</footer>
+
+<div aria-hidden="true" class="export-confirm-overlay" hidden id="exportConfirmOverlay">
+<div aria-labelledby="exportConfirmTitle" aria-modal="true" class="export-confirm-dialog" role="dialog">
+<h2 class="export-confirm-title" id="exportConfirmTitle">Captures obligatoires manquantes</h2>
+<p class="export-confirm-text" id="exportConfirmMessage"></p>
+<div class="export-confirm-actions">
+<button class="actionbtn" id="exportCancel" type="button">Retourner au labo</button>
+<button class="actionbtn primary" id="exportContinue" type="button">Poursuivre l’export</button>
+</div>
+</div>
+</div>
+<div class="code-help-tooltip" hidden id="codeHelpTooltip"></div>
+</main>
+</body>
+</html>
